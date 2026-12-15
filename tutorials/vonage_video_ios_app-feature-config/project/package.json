@@ -147,7 +147,7 @@
   },
   "resolutions": {
     "path-to-regexp": "0.1.13",
-    "express": "4.22.1",
+    "express": "5.0.0",
     "axios": "1.20.0",
     "cross-spawn": "7.0.6",
     "rollup": "4.57.1",
@@ -179,7 +179,7 @@
     "dotenv": "16.6.1",
     "easy-cancelable-promise": "2.0.1",
     "events": "3.3.0",
-    "express": "4.22.1",
+    "express": "5.0.0",
     "express-rate-limit": "8.5.2",
     "form-data": "4.0.6",
     "helmet": "8.2.0",
