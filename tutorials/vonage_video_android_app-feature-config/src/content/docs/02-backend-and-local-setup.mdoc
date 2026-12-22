@@ -64,7 +64,7 @@ If you miss the dialog, you can do this manually:
 The port must be public — otherwise the Android app running on your local machine (or emulator) cannot reach it.
 {% /aside %}
 
-Copy the forwarded address for port 3345 from the **Ports** tab. You'll use it as `BASE_API_URL` in the next section:
+Copy the forwarded address for port 3345 from the **Ports** tab. You'll use it as `API_URL` in the next section:
 
 ```
 https://<codespace-subdomain>-3345.app.github.dev
@@ -89,11 +89,11 @@ The app needs to know the URL of your deployed backend. The recommended way for 
 
 ```properties
 # local.properties
-BASE_API_URL=https://<codespace-subdomain>-3345.app.github.dev
+API_URL=https://<codespace-subdomain>-3345.app.github.dev
 ```
 
 {% aside type="tip" %}
-`local.properties` is git-ignored, so this is safe to set per-machine. Do not include a trailing slash in `BASE_API_URL`. You can alternatively export `BASE_API_URL` as an environment variable (useful for CI), or edit the `"baseApiUrl"` placeholder directly in `app-config.json` — see the next steps for that file's structure.
+`local.properties` is git-ignored, so this is safe to set per-machine. Do not include a trailing slash in `API_URL`. You can alternatively export `API_URL` as an environment variable (useful for CI), or edit the `"baseApiUrl"` placeholder directly in `app-config.json` — see the next steps for that file's structure.
 {% /aside %}
 
 {% aside type="caution" %}
@@ -126,6 +126,6 @@ Or build and install from the command line instead of using Android Studio's Run
 ./gradlew installDebug
 ```
 
-The app should launch and be able to reach your Codespace's backend. If you see a network error on launch, double-check that port 3345 is still public and that `BASE_API_URL` matches the forwarded address exactly.
+The app should launch and be able to reach your Codespace's backend. If you see a network error on launch, double-check that port 3345 is still public and that `API_URL` matches the forwarded address exactly.
 
 With the backend running and the app built and running locally, you're ready to start configuring feature flags.

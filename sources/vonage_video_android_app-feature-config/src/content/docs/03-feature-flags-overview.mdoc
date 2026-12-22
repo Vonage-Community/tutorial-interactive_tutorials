@@ -31,7 +31,7 @@ The Android app's feature flags live in a single JSON file in your local clone: 
     "created": "2026-09-04",
     "description": "Default Vonage Video app configuration."
   },
-  "baseApiUrl": "${BASE_API_URL}",
+  "baseApiUrl": "${API_URL}",
   "videoSettings": {
     "allowBackgroundEffects": true,
     "allowCameraControl": true,
@@ -71,7 +71,7 @@ The Android app's feature flags live in a single JSON file in your local clone: 
 ```
 
 - **`metadata`** — describes the configuration document.
-- **`baseApiUrl`** — the backend URL placeholder you configured in the previous step (leave this alone; it's substituted from `local.properties` or the `BASE_API_URL` environment variable).
+- **`baseApiUrl`** — the backend URL placeholder you configured in the previous step (leave this alone; it's substituted from `local.properties` or the `API_URL` environment variable).
 - **`videoSettings`** — controls camera behavior and video quality before and during a call.
 - **`audioSettings`** — controls microphone behavior and audio settings.
 - **`authSettings`** — controls optional authentication.
