@@ -2,20 +2,20 @@
 title: Theme Configuration Overview
 ---
 
-The iOS app's visual theme lives in a single JSON file in your local clone: **`VERA/Theme/semantics.json`**. This tutorial covers the two parts of that file you can meaningfully customize — **colors** and **typography sizing** — without touching any Swift source code.
+The iOS app's visual theme lives in a single JSON file in your local clone: **`VERA/Config/theme.json`**. This tutorial covers its **colors**, **border radius**, and **typography** without touching any Swift source code.
 
 ## Where It Lives
 
 {% filetree %}
 
 - VERA/
-  - App/
   - Config/
     - app-config.json
+    - theme.json   ← Theme tokens live here
   - Scripts/
-  - Theme/
-    - semantics.json   ← Theme tokens live here
   - VERAApp/
+    - VERA/
+      - App/
   - VERAConfiguration/
   - VERACommonUI/
 
@@ -23,39 +23,35 @@ The iOS app's visual theme lives in a single JSON file in your local clone: **`V
 
 ## How It's Structured
 
-`semantics.json` nests every token under `themes.vonage`, split into three groups: `colors`, `borderRadius`, and `typography`:
+`theme.json` has a flat structure, with no `themes.vonage` wrapper:
 
 ```json
 {
-  "themes": {
-    "vonage": {
-      "colors": {
-        "light": { "primary": "#9941FF", "background": "#F5F0FD", "...": "..." },
-        "dark":  { "primary": "#B27BF2", "background": "#26044D", "...": "..." }
-      },
-      "borderRadius": {
-        "none": 0, "extra-small": 2, "small": 4, "medium": 8, "large": 12, "extra-large": 24
-      },
-      "typography": {
-        "font-family": "Inter",
-        "desktop": { "headline": { "font-size": "66px", "line-height": "88px", "font-weight": 500 }, "...": "..." },
-        "mobile":  { "headline": { "font-size": "32px", "line-height": "40px", "font-weight": 500 }, "...": "..." }
-      }
-    }
+  "metadata": { "name": "vonage", "...": "..." },
+  "colors": {
+    "light": { "primary": "#9941FF", "background": "#F5F0FD", "...": "..." },
+    "dark":  { "primary": "#B27BF2", "background": "#26044D", "...": "..." }
+  },
+  "borderRadius": {
+    "none": 0, "extra-small": 2, "small": 4, "medium": 8, "large": 12, "extra-large": 24
+  },
+  "typography": {
+    "font-family": "Inter",
+    "desktop": { "headline": { "font-size": "66px", "line-height": "88px", "font-weight": 500 }, "...": "..." },
+    "mobile":  { "headline": { "font-size": "32px", "line-height": "40px", "font-weight": 500 }, "...": "..." }
   }
 }
 ```
 
-- **`colors.light` / `colors.dark`** — Separate color palettes for each mode. Both modes use the same set of semantic token keys. **Editable in this tutorial.**
-- **`typography`** — A shared `font-family`, plus separate `desktop` and `mobile` type scales, each with `font-size` and `line-height` per named token (e.g. `headline`, `body-base`). **The sizes are editable in this tutorial.**
-- **`borderRadius`** — Six named tokens controlling corner rounding. Present in the file, but out of scope for this tutorial — see the note below.
+- **`colors.light` / `colors.dark`** — Separate color palettes for each mode. Both modes use the same set of 28 semantic token keys. **Editable in this tutorial.**
+- **`typography`** — A shared `font-family`, plus separate `desktop` and `mobile` type scales, each with `font-size`, `line-height`, and `font-weight` per named token (e.g. `headline`, `body-base`). **Editable in this tutorial.**
+- **`borderRadius`** — Six named tokens controlling corner rounding. **Editable in this tutorial.**
 
 {% aside type="caution" %}
-This tutorial only covers `colors` and the `font-size`/`line-height` values under `typography`. Two things are intentionally out of scope:
-
-- **`borderRadius`** — on iOS, in this exercise, changing these values has no visible effect on the built app, so we won't edit them.
-- **`typography.font-family`** — the JSON reports `"Inter"`, but the iOS app actually renders text using the system's native font regardless of this value, so changing it won't change anything you see.
+`typography.font-family` is out of scope. The JSON reports `"Inter"`, but the iOS app actually renders text using the system's native font regardless of this value, so changing it won't change anything you see.
 {% /aside %}
+
+On iOS, `borderRadius` values are applied to rounded UI. `TypographyStyle.swift` uses the `mobile` scale for a compact horizontal size class (iPhone) and `desktop` for a regular horizontal size class (iPad).
 
 ## Color Token Reference
 

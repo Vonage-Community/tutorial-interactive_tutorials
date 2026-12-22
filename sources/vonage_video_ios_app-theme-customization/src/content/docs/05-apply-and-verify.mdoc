@@ -42,11 +42,11 @@ A typical customize-test cycle:
 
 {% steps %}
 
-1. Edit `VERA/Theme/semantics.json`.
+1. Edit `VERA/Config/theme.json`.
 
-2. Run `python3 ./Scripts/generate-app-theme.py`.
+2. Run `./Scripts/builder.sh --update`.
 
-3. Run `tuist generate`.
+3. Let Xcode reload the regenerated project if prompted.
 
 4. Rebuild in Xcode with Cmd+R and verify in the Simulator.
 

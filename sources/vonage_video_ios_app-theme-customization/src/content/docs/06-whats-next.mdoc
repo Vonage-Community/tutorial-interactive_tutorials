@@ -9,8 +9,8 @@ Congratulations, you have successfully completed the tutorial! Copy the public V
 
 - Started the shared backend server in this Codespace and made its port public
 - Cloned `vonage-video-ios-app` to your own machine, generated the environment constants, and ran the app in Xcode's Simulator
-- Understood the structure of `VERA/Theme/semantics.json`, including its color tokens and typography sizing (font-size/line-height)
-- Edited color and typography tokens in `semantics.json` and regenerated the `SemanticColors.xcassets` asset catalog with `generate-app-theme.py`
+- Understood the flat structure of `VERA/Config/theme.json`, including its 28 color tokens, border radii, and compact/regular typography
+- Edited color, border-radius, and typography tokens in `theme.json` and regenerated `SemanticColors.xcassets`, `BorderRadius.swift`, and `TypographyStyle.swift` with `./Scripts/builder.sh --update`
 - Rebuilt the app in Xcode and confirmed your changes in the Simulator
 
 ## What's Next
