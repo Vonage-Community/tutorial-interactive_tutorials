@@ -8,7 +8,7 @@ import { render as renderBase, screen, fireEvent, waitFor } from '@testing-libra
 import jwt from 'jsonwebtoken';
 import usePublisherContext from '@hooks/usePublisherContext';
 import { PublisherContextType } from '@Context/PublisherProvider';
-import mediaDevices$ from '@core/stores/devices';
+import mediaDevices$ from '@core/stores/mediaDevices';
 import { makeTestProvider, providers } from '@test/providers';
 import SmallViewportHeader from './SmallViewportHeader';
 
@@ -216,18 +216,27 @@ describe('SmallViewportHeader component', () => {
 
 function render(
   component: React.ReactElement,
-  sessionContext?: { initialValue?: { sessionKey?: string; archiveId?: string | null } }
+  sessionContext?: {
+    initialValue?: {
+      sessionKey?: string;
+      archiveId?: string | null;
+    };
+  }
 ) {
-  const { wrapper } = makeTestProvider([providers.user, providers.session, providers.runtime], {
-    userContext: undefined,
-    sessionContext: {
-      initialValue: {
-        sessionKey: mockSessionKey,
-        ...sessionContext?.initialValue,
+  const { wrapper } = makeTestProvider(
+    [providers.user, providers.session, providers.runtime, providers.serverSettings],
+    {
+      serverSettingsContext: { sessionKey: null },
+      userContext: undefined,
+      sessionContext: {
+        initialValue: {
+          sessionKey: mockSessionKey,
+          ...sessionContext?.initialValue,
+        },
       },
-    },
-    runtimeContext: undefined,
-  });
+      runtimeContext: undefined,
+    }
+  );
 
   return renderBase(component, { wrapper });
 }
