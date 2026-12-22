@@ -1,153 +1,114 @@
-import { beforeEach, describe, expect, it, Mock, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
-import BrowserRouter from '@test/RouterWrapper';
+import { afterEach, describe, expect, it } from 'vitest';
+import { env } from '../../env';
+import { render as renderBase, screen, waitFor } from '@testing-library/react';
 import GoodBye from './index';
-import useArchives from '../../hooks/useArchives';
-import { availableArchive, failedArchive, pendingArchive } from '../../api/archiving/tests/data';
-
-vi.mock('../../hooks/useArchives');
-const mockUseArchives = useArchives as Mock<[], ReturnType<typeof useArchives>>;
-
-vi.mock('react-router-dom', async () => {
-  const mod = await vi.importActual<typeof import('react-router-dom')>('react-router-dom');
-  return {
-    ...mod,
-    useLocation: () => ({}),
-  };
-});
+import { makeTestProvider, ProviderOptions, providers } from '@test/providers';
+import composeProviders from '@web/helpers/composeProviders';
+import { StrictMode, ReactElement } from 'react';
+import { MemoryRouter, Routes, Route } from 'react-router-dom';
+import { makeVideoClientMock } from '@core-test/fixtures';
+import { SessionKeyClaim } from '@common/constants';
+import { QueryClient } from '@tanstack/react-query';
+import { coreQueryKeys } from '@core/constants';
 
 describe('GoodBye', () => {
-  beforeEach(() => {
-    mockUseArchives.mockReturnValue({
-      data: {
-        items: [],
-        count: 0,
-      },
-      error: null,
-    } as unknown as ReturnType<typeof useArchives>);
+  afterEach(() => {
+    env.reset();
+    document.cookie = 'vera-session-signed-in=; max-age=0';
   });
 
-  it('should render', () => {
-    render(
-      <BrowserRouter>
-        <GoodBye />
-      </BrowserRouter>
-    );
+  it('should render correctly with default props', () => {
+    render(<GoodBye />);
 
     expect(screen.getByText('You have left the meeting')).toBeVisible();
     expect(screen.getByText('Thank you for joining!')).toBeVisible();
+    expect(screen.queryByText('Rejoining the room')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'View Landing Page' })).toBeVisible();
+    expect(screen.getByText('Download session content')).toBeVisible();
+    expect(screen.getByText('This session has no content to download')).toBeVisible();
   });
 
-  it('should fetch and display archives', () => {
-    mockUseArchives.mockReturnValue({
-      data: { items: [availableArchive, failedArchive, pendingArchive] },
-      error: null,
-    } as unknown as ReturnType<typeof useArchives>);
-    render(
-      <BrowserRouter>
-        <GoodBye />
-      </BrowserRouter>
-    );
-    expect(screen.getByText('We are processing your recording')).toBeVisible();
-    expect(screen.getByTestId('archive-loading-spinner')).toBeVisible();
-  });
+  it.each([
+    { minutesUntilEnd: -10, shouldShowReenter: false },
+    { minutesUntilEnd: 10, shouldShowReenter: true },
+  ])(
+    'derives re-entry from the bookmarked URL with $minutesUntilEnd minutes left',
+    async ({ minutesUntilEnd, shouldShowReenter }) => {
+      const payload = {
+        sessionId: '1_MX4xMjM0NTY3OH4-VGh1IEZlYiAyNyAwODozMjozNCBQU1QgMjAyMH4wLjI0NDYxMjE',
+        [SessionKeyClaim.schedule]: {
+          startsAtMs: Date.now() - 60 * 60_000,
+          endsAtMs: Date.now() + minutesUntilEnd * 60_000,
+        },
+      };
+      const sessionKey = `eyJhbGciOiJIUzI1NiJ9.${btoa(JSON.stringify(payload)).replace(/=+$/, '')}.signature`;
+      const queryClient = new QueryClient();
+      render(
+        <MemoryRouter initialEntries={[`/goodbye/${sessionKey}`]}>
+          <Routes>
+            <Route path="/goodbye/:roomIdentifier" element={<GoodBye />} />
+          </Routes>
+        </MemoryRouter>,
+        {
+          hasRouter: true,
+          runtimeContext: {
+            queryClient,
+            videoClient: makeVideoClientMock({
+              getServerSettings: () => Promise.resolve({ serverTime: Date.now() }),
+            }),
+          },
+        }
+      );
+      await waitFor(() => {
+        if (!queryClient.getQueryData(coreQueryKeys.serverSettings({ sessionKey }))) {
+          throw new Error('Server time is pending');
+        }
+      });
+      expect(await screen.findByText('Download session content')).toBeVisible();
+      const reenterButton = screen.queryByRole('button', { name: 'Go back to meeting' });
+      expect(Boolean(reenterButton)).toBe(shouldShowReenter);
+    }
+  );
 
-  it('should display "Rejoining the room" button', () => {
-    render(
-      <BrowserRouter>
-        <GoodBye />
-      </BrowserRouter>
-    );
-    expect(screen.getByText('Rejoining the room')).toBeVisible();
-  });
+  it.each([
+    { scenario: 'nobody is signed in', cookie: '', isShown: false },
+    { scenario: 'signed in', cookie: 'vera-session-signed-in=1', isShown: true },
+  ])('shows the landing page link: $isShown when $scenario', ({ cookie, isShown }) => {
+    env.partialUpdate({ AUTH_ENABLED: true });
+    document.cookie = cookie;
 
-  it('should display "Go to landing page" button', () => {
-    render(
-      <BrowserRouter>
-        <GoodBye />
-      </BrowserRouter>
-    );
-    expect(screen.getByText('View Landing Page')).toBeVisible();
-  });
+    render(<GoodBye />);
 
-  it('should display empty message when there are no archives', () => {
-    mockUseArchives.mockReturnValue({ data: { items: [] }, error: null } as unknown as ReturnType<
-      typeof useArchives
-    >);
-    render(
-      <BrowserRouter>
-        <GoodBye />
-      </BrowserRouter>
-    );
-    expect(screen.getByText("The meeting hasn't been recorded")).toBeVisible();
-  });
-
-  it('should display error message when archives fail to load', () => {
-    mockUseArchives.mockReturnValue({
-      data: null,
-      error: new Error('Failed'),
-    } as unknown as ReturnType<typeof useArchives>);
-    render(
-      <BrowserRouter>
-        <GoodBye />
-      </BrowserRouter>
-    );
-    expect(
-      screen.getByText('There was an error loading recordings for this meeting')
-    ).toBeVisible();
-  });
-
-  it('should display available archive with download button', () => {
-    mockUseArchives.mockReturnValue({
-      data: { items: [availableArchive] },
-      error: null,
-    } as unknown as ReturnType<typeof useArchives>);
-    render(
-      <BrowserRouter>
-        <GoodBye />
-      </BrowserRouter>
-    );
-    const listItem = screen.getByTestId(`archive-list-item-${availableArchive.id}`);
-    expect(listItem).toBeVisible();
-    expect(screen.getByTestId('archive-download-button')).toBeVisible();
-  });
-
-  it('should display failed archive with error icon', () => {
-    mockUseArchives.mockReturnValue({
-      data: { items: [failedArchive] },
-      error: null,
-    } as unknown as ReturnType<typeof useArchives>);
-    render(
-      <BrowserRouter>
-        <GoodBye />
-      </BrowserRouter>
-    );
-    expect(screen.getByTestId('archive-error-icon')).toBeVisible();
-  });
-
-  it('should display pending archive with loading spinner', () => {
-    mockUseArchives.mockReturnValue({
-      data: { items: [pendingArchive] },
-      error: null,
-    } as unknown as ReturnType<typeof useArchives>);
-    render(
-      <BrowserRouter>
-        <GoodBye />
-      </BrowserRouter>
-    );
-    expect(screen.getByTestId('archive-loading-spinner')).toBeVisible();
-  });
-
-  it('should display recordings section title', () => {
-    mockUseArchives.mockReturnValue({
-      data: { items: [availableArchive] },
-      error: null,
-    } as unknown as ReturnType<typeof useArchives>);
-    render(
-      <BrowserRouter>
-        <GoodBye />
-      </BrowserRouter>
-    );
-    expect(screen.getByText('Download recordings')).toBeVisible();
+    expect(!!screen.queryByRole('button', { name: 'View Landing Page' })).toBe(isShown);
   });
 });
+
+type RenderOptions = {
+  hasRouter?: boolean;
+  userContext?: ProviderOptions['UserContext'];
+  sessionContext?: ProviderOptions['SessionContext'];
+  runtimeContext?: ProviderOptions['RuntimeContext'];
+};
+
+function render(
+  ui: ReactElement,
+  { userContext, sessionContext, runtimeContext, hasRouter = false }: RenderOptions = {}
+) {
+  const { wrapper: ContextWrapper, ...context } = makeTestProvider(
+    [providers.user, providers.session, providers.runtime],
+    {
+      userContext,
+      sessionContext,
+      runtimeContext,
+    }
+  );
+
+  const wrapper = hasRouter
+    ? composeProviders(StrictMode, ContextWrapper)
+    : composeProviders(StrictMode, MemoryRouter, ContextWrapper);
+
+  return {
+    ...context,
+    ...renderBase(ui, { wrapper }),
+  };
+}
