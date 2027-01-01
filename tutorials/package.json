@@ -6,7 +6,7 @@
     "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/markdoc": "^1.0.0",
+    "@astrojs/markdoc": "^2.0.0",
     "@astrojs/starlight": "^0.39.0",
     "@astrojs/starlight-markdoc": "^0.6.0",
     "adm-zip": "^0.5.16",
